@@ -35,6 +35,28 @@ npm run build
 2. 在仓库 Settings → Pages 中选择 GitHub Actions 或 `gh-pages` 分支发布。
 3. 如果使用 GitHub Actions，可在后续添加自动构建工作流，将 `npm run build` 生成的 `dist/` 发布出去。
 
+## GitHub MCP 配置
+
+项目已内置 VS Code 项目级 MCP 配置：`.vscode/mcp.json`。
+
+```json
+{
+  "servers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    }
+  }
+}
+```
+
+使用步骤：
+
+1. 使用 VS Code 1.101 或更新版本，并安装 GitHub Copilot 插件。
+2. 打开命令面板，执行 `MCP: List Servers`。
+3. 找到 `github` 并启动，按提示跳转浏览器完成 GitHub OAuth 授权。
+4. 授权完成后，将 Copilot Chat 切换到 Agent 模式，即可调用 GitHub MCP 工具。
+
 ## 设计原则
 
 第一版不接 AI，不做登录，不做后端。目标是让普通公众号作者点开即可使用，把 Markdown 快速变成适合微信公众平台的富文本排版。
