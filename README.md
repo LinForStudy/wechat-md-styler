@@ -1,8 +1,9 @@
 # 轻松排
-
 一个纯前端、无 token、可开源部署的公众号 Markdown 排版工具。适合作为免费开源小工具，分享给公众号作者和 Markdown 写作者直接使用。
 
-> 在线体验地址：发布到 GitHub Pages 后补充。
+[![Live demo](https://img.shields.io/badge/Live%20Demo-Open-blue)](https://developerlin.github.io/)
+
+> 在线体验地址： https://developerlin.github.io/ （已发布到你的 GitHub Pages 仓库）
 
 ## 功能
 
