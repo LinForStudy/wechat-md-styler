@@ -10,7 +10,7 @@ permissions:
   id-token: write
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,8 +32,8 @@ jobs:
         with:
           path: ./dist
 
-  deploy-pages:
-    needs: build-and-deploy
+  deploy:
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write
