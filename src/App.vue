@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { copyRichHtml, downloadHtml } from './clipboard';
@@ -8,8 +8,9 @@ import { getTheme, themes } from './themes';
 import type { ThemeId } from './types';
 
 const store = useEditorStore();
-const { markdown, settings } = storeToRefs(store);
+const { markdown, settings, drafts, lastSavedAt } = storeToRefs(store);
 const fileInput = ref<HTMLInputElement | null>(null);
+const markdownInput = ref<HTMLTextAreaElement | null>(null);
 const preview = ref<HTMLElement | null>(null);
 const editedHtml = ref('');
 const copyStatus = ref('');
@@ -19,9 +20,23 @@ const renderedHtml = computed(() => renderMarkdown(markdown.value, settings.valu
 const activeTheme = computed(() => getTheme(settings.value.themeId));
 const outputHtml = computed(() => editedHtml.value || renderedHtml.value);
 const previewKey = computed(
-  () =>
-    `${settings.value.themeId}-${settings.value.accentColor}-${settings.value.fontSize}-${settings.value.lineHeight}-${settings.value.paragraphGap}`
+  () => `${settings.value.themeId}-${settings.value.accentColor}-${settings.value.fontSize}-${settings.value.lineHeight}-${settings.value.paragraphGap}`
 );
+
+const stats = computed(() => {
+  const text = markdown.value.trim();
+  const compact = text.replace(/\s/g, '');
+  const paragraphs = text ? text.split(/\n\s*\n/).filter((part) => part.trim()).length : 0;
+  const headings = markdown.value.split('\n').filter((line) => /^#{1,6}\s+/.test(line.trim())).length;
+  const readingMinutes = Math.max(1, Math.ceil(compact.length / 450));
+  return { chars: compact.length, paragraphs, headings, readingMinutes };
+});
+
+const autoSaveText = computed(() => {
+  if (!settings.value.autoSave) return '自动保存已关闭';
+  if (!lastSavedAt.value) return '等待保存';
+  return `已自动保存 ${new Date(lastSavedAt.value).toLocaleTimeString('zh-CN', { hour12: false })}`;
+});
 
 watch(
   renderedHtml,
@@ -45,10 +60,10 @@ async function importMarkdown(event: Event) {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   if (!file) return;
-
   const text = await file.text();
   store.setMarkdown(text);
   input.value = '';
+  copyStatus.value = '已导入 Markdown 文件。';
 }
 
 function selectTheme(themeId: ThemeId) {
@@ -60,19 +75,39 @@ function syncEditedHtml() {
   editedHtml.value = normalizeEditedHtml(preview.value, renderedHtml.value);
 }
 
+function saveDraft() {
+  const label = store.saveDraft();
+  copyStatus.value = `草稿已保存：${label}`;
+  errorMessage.value = '';
+}
+
+
+function deleteDraft(id: string, title: string) {
+  if (!window.confirm('确定删除草稿：' + title + '？')) return;
+  store.removeDraft(id);
+  copyStatus.value = '草稿已删除。';
+  errorMessage.value = '';
+}
+function clearWithConfirm() {
+  if (!markdown.value.trim()) return;
+  if (window.confirm('确定清空当前内容吗？已保存的历史草稿不会删除。')) {
+    store.clearMarkdown();
+    copyStatus.value = '当前编辑区已清空。';
+    errorMessage.value = '';
+  }
+}
+
 async function copyToWechat() {
   errorMessage.value = '';
   copyStatus.value = '';
   syncEditedHtml();
-
   if (!markdown.value.trim() && !preview.value?.innerText.trim()) {
     errorMessage.value = '内容为空，先粘贴 Markdown 或载入示例。';
     return;
   }
-
   try {
     const mode = await copyRichHtml(outputHtml.value);
-    copyStatus.value = mode === 'rich' ? '已复制富文本，可粘贴到公众号后台。' : '浏览器不支持富文本复制，已复制纯文本。';
+    copyStatus.value = mode === 'rich' ? '已复制富文本，可粘贴到公众号后台。' : '已复制纯文本。';
   } catch {
     errorMessage.value = '复制失败，请在预览区全选后手动复制。';
   }
@@ -86,6 +121,10 @@ function exportHtml() {
 function resetStatus() {
   copyStatus.value = '';
   errorMessage.value = '';
+}
+
+function formatDraftTime(value: number) {
+  return new Date(value).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 }
 </script>
 
@@ -104,7 +143,8 @@ function resetStatus() {
         <input ref="fileInput" class="sr-only" type="file" accept=".md,.markdown,.txt" @change="importMarkdown" />
         <button class="icon-button ghost" title="导入 Markdown 文件" @click="openFilePicker">导入</button>
         <button class="icon-button ghost" title="载入示例内容" @click="store.loadSample()">示例</button>
-        <button class="icon-button ghost" title="清空编辑器" @click="store.clearMarkdown()">清空</button>
+        <button class="icon-button ghost" title="保存草稿" @click="saveDraft">保存草稿</button>
+        <button class="icon-button ghost danger" title="清空编辑器" @click="clearWithConfirm">清空</button>
         <button class="icon-button secondary" title="导出 HTML 文件" @click="exportHtml">导出 HTML</button>
         <button class="icon-button primary" title="复制富文本到微信公众号后台" @click="copyToWechat">复制到公众号</button>
       </div>
@@ -112,7 +152,8 @@ function resetStatus() {
 
     <section class="status-row" aria-live="polite">
       <span class="privacy-dot"></span>
-      <span>本地浏览器实时转换，适合开源发布到 GitHub Pages / Gitee Pages。</span>
+      <span>本地浏览器实时转换，适合开源发布到 GitHub Pages / Gitee Pages，也可作为 Chrome 插件使用。</span>
+      <span class="auto-save-text">{{ autoSaveText }}</span>
       <strong v-if="copyStatus" class="success">{{ copyStatus }}</strong>
       <strong v-if="errorMessage" class="error">{{ errorMessage }}</strong>
     </section>
@@ -124,9 +165,10 @@ function resetStatus() {
             <h2>Markdown 输入</h2>
             <p>粘贴整篇文章，支持标题、引用、列表、代码块和表格。</p>
           </div>
-          <span>{{ markdown.length }} 字符</span>
+          <span>{{ stats.chars }} 字符</span>
         </div>
         <textarea
+          ref="markdownInput"
           class="markdown-input"
           spellcheck="false"
           :value="markdown"
@@ -180,7 +222,7 @@ function resetStatus() {
               <span class="theme-swatch" :style="{ background: theme.accent }"></span>
               <span>
                 <strong>{{ theme.name }}</strong>
-                <small>{{ theme.description }}</small>
+                <small>{{ theme.description }} {{ theme.scene }}</small>
               </span>
             </button>
           </div>
@@ -189,59 +231,35 @@ function resetStatus() {
             <h3>排版参数</h3>
             <label>
               字号
-              <input
-                type="range"
-                min="14"
-                max="20"
-                :value="settings.fontSize"
-                @input="store.updateSettings({ fontSize: Number(($event.target as HTMLInputElement).value) })"
-              />
+              <input type="range" min="14" max="20" :value="settings.fontSize" @input="store.updateSettings({ fontSize: Number(($event.target as HTMLInputElement).value) })" />
               <span>{{ settings.fontSize }}px</span>
             </label>
             <label>
               行距
-              <input
-                type="range"
-                min="1.5"
-                max="2.2"
-                step="0.05"
-                :value="settings.lineHeight"
-                @input="store.updateSettings({ lineHeight: Number(($event.target as HTMLInputElement).value) })"
-              />
+              <input type="range" min="1.5" max="2.2" step="0.05" :value="settings.lineHeight" @input="store.updateSettings({ lineHeight: Number(($event.target as HTMLInputElement).value) })" />
               <span>{{ settings.lineHeight.toFixed(2) }}</span>
             </label>
             <label>
               段间距
-              <input
-                type="range"
-                min="8"
-                max="24"
-                :value="settings.paragraphGap"
-                @input="store.updateSettings({ paragraphGap: Number(($event.target as HTMLInputElement).value) })"
-              />
+              <input type="range" min="8" max="26" :value="settings.paragraphGap" @input="store.updateSettings({ paragraphGap: Number(($event.target as HTMLInputElement).value) })" />
               <span>{{ settings.paragraphGap }}px</span>
             </label>
             <label class="color-row">
-              强调色
-              <input
-                type="color"
-                :value="settings.accentColor"
-                @input="store.updateSettings({ accentColor: ($event.target as HTMLInputElement).value })"
-              />
+              主色调
+              <input type="color" :value="settings.accentColor" @input="store.updateSettings({ accentColor: ($event.target as HTMLInputElement).value })" />
             </label>
           </div>
 
           <div class="setting-group">
-            <h3>本地设置</h3>
-            <label class="toggle-row">
-              <input
-                type="checkbox"
-                :checked="settings.autoSave"
-                @change="store.updateSettings({ autoSave: ($event.target as HTMLInputElement).checked })"
-              />
-              <span>自动暂存当前文章到本机浏览器</span>
-            </label>
-            <p class="hint">关闭后，文章内容只保留在当前页面内存中；主题和排版参数会本地保存。</p>
+            <h3>本地草稿</h3>
+            <div v-for="draft in drafts" :key="draft.id" class="draft-item">
+              <button class="draft-load" type="button" @click="store.loadDraft(draft.id)">
+                <strong>{{ draft.title }}</strong>
+                <small>{{ formatDraftTime(draft.updatedAt) }}</small>
+              </button>
+              <button class="draft-delete" type="button" title="删除草稿" @click="deleteDraft(draft.id, draft.title)">删除</button>
+            </div>
+            <p v-if="drafts.length === 0" class="hint">点击“保存草稿”后，最近 10 篇会保存在本机。</p>
           </div>
         </div>
       </aside>

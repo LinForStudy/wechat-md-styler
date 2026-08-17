@@ -1,4 +1,4 @@
-export const sampleMarkdown = `# 我用 Vibe Coding 做了一个公众号排版工具
+﻿export const sampleMarkdown = `# 我用 Vibe Coding 做了一个公众号排版工具
 
 很多人写公众号时，真正卡住的不是写作，而是最后那十几分钟排版。
 
@@ -9,7 +9,7 @@ export const sampleMarkdown = `# 我用 Vibe Coding 做了一个公众号排版�
 - 小标题看起来够不够清楚
 - 复制到公众号后台会不会变形
 
-所以我做了一个**纯前端、无 token、不上传内容**的小工具。
+所以我做了一个 **纯前端、无 token、不上传内容** 的小工具。
 
 ## 它解决什么问题
 
@@ -30,4 +30,4 @@ const message = '复制到公众号后台';
 console.log(message);
 \`\`\`
 
-最后，点击「复制到公众号」，再粘贴到微信公众平台编辑器里就可以了。`;
+最后，点击“复制到公众号”，再粘贴到微信公众平台编辑器里就可以了。`;

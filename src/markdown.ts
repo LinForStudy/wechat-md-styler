@@ -1,4 +1,4 @@
-import MarkdownIt from 'markdown-it';
+﻿import MarkdownIt from 'markdown-it';
 import { getTheme } from './themes';
 import type { EditorSettings, ThemeConfig } from './types';
 
@@ -29,7 +29,33 @@ function resolveStyle(style: string, settings: EditorSettings): string {
   return replaceAccent(style, settings.accentColor)
     .replaceAll('var(--font-size)', `${settings.fontSize}px`)
     .replaceAll('var(--line-height)', `${settings.lineHeight}`)
-    .replaceAll('var(--paragraph-gap)', `${settings.paragraphGap}px`);
+    .replaceAll('var(--paragraph-gap)', `${settings.paragraphGap}px`)
+    .replaceAll('var(--heading-weight)', `${settings.titleWeight}`)
+    .replaceAll('var(--radius)', `${settings.radius}px`);
+}
+
+function enhanceBlockquote(style: string, settings: EditorSettings): string {
+  if (settings.quoteStyle === 'card') {
+    return `${style}border-left:0;border:1px solid var(--accent);border-radius:var(--radius);box-shadow:0 8px 24px rgba(15,23,42,.06);`;
+  }
+
+  if (settings.quoteStyle === 'soft') {
+    return `${style}border-left:0;border-radius:var(--radius);background:#f8fafc;`;
+  }
+
+  return style;
+}
+
+function enhancePre(style: string, settings: EditorSettings): string {
+  if (settings.codeStyle === 'light') {
+    return `${style}background:#f8fafc;color:#334155;border:1px solid #e2e8f0;`;
+  }
+
+  if (settings.codeStyle === 'compact') {
+    return `${style}padding:10px 12px;font-size:12px;line-height:1.55;`;
+  }
+
+  return style;
 }
 
 function setRenderer(settings: EditorSettings, theme: ThemeConfig) {
@@ -45,7 +71,7 @@ function setRenderer(settings: EditorSettings, theme: ThemeConfig) {
   md.renderer.rules.paragraph_open = () => `<p${s(styles.paragraph)}>`;
   md.renderer.rules.strong_open = () => `<strong${s(styles.strong)}>`;
   md.renderer.rules.em_open = () => `<em${s(styles.em)}>`;
-  md.renderer.rules.blockquote_open = () => `<blockquote${s(styles.blockquote)}>`;
+  md.renderer.rules.blockquote_open = () => `<blockquote${s(enhanceBlockquote(styles.blockquote, settings))}>`;
   md.renderer.rules.bullet_list_open = () => `<ul${s(styles.ul)}>`;
   md.renderer.rules.ordered_list_open = () => `<ol${s(styles.ol)}>`;
   md.renderer.rules.list_item_open = () => `<li${s(styles.li)}>`;
@@ -61,7 +87,7 @@ function setRenderer(settings: EditorSettings, theme: ThemeConfig) {
   md.renderer.rules.fence = (tokens, idx) => {
     const token = tokens[idx];
     const language = token.info ? `<div style="margin:0 0 8px;color:#94a3b8;font-size:12px;">${escapeHtml(token.info)}</div>` : '';
-    return `<pre${s(styles.pre)}>${language}<code style="font-family:inherit;color:inherit;">${escapeHtml(token.content)}</code></pre>`;
+    return `<pre${s(enhancePre(styles.pre, settings))}>${language}<code style="font-family:inherit;color:inherit;">${escapeHtml(token.content)}</code></pre>`;
   };
 
   md.renderer.rules.link_open = (tokens, idx, options, _env, self) => {

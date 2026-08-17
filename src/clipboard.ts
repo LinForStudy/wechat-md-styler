@@ -1,4 +1,4 @@
-import { htmlToPlainText } from './markdown';
+﻿import { htmlToPlainText } from './markdown';
 
 export async function copyRichHtml(html: string): Promise<'rich' | 'plain'> {
   const plainText = htmlToPlainText(html);

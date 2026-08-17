@@ -1,16 +1,23 @@
-export type ThemeId =
+﻿export type ThemeId =
   | 'wechat-clean'
   | 'tech-minimal'
   | 'magazine-card'
-  | 'ink-note'
+  | 'ink-longform'
   | 'blueprint'
   | 'warm-column'
-  | 'bold-card';
+  | 'bold-card'
+  | 'reportage-record'
+  | 'reading-notes'
+  | 'knowledge-card';
+
+export type QuoteStyle = 'bar' | 'card' | 'soft';
+export type CodeStyle = 'dark' | 'light' | 'compact';
 
 export interface ThemeConfig {
   id: ThemeId;
   name: string;
   description: string;
+  scene: string;
   accent: string;
   background: string;
   styles: {
@@ -43,4 +50,16 @@ export interface EditorSettings {
   paragraphGap: number;
   accentColor: string;
   autoSave: boolean;
+  titleWeight: number;
+  radius: number;
+  quoteStyle: QuoteStyle;
+  codeStyle: CodeStyle;
+}
+
+export interface LocalDraft {
+  id: string;
+  title: string;
+  markdown: string;
+  settings: EditorSettings;
+  updatedAt: number;
 }
