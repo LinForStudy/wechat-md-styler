@@ -17,7 +17,13 @@ const defaultSettings: EditorSettings = {
   titleWeight: 800,
   radius: 8,
   quoteStyle: 'bar',
-  codeStyle: 'dark'
+  codeStyle: 'dark',
+  firstLineIndent: false,
+  highlightStyle: 'bold-color',
+  listStyle: 'default',
+  tableStyle: 'basic',
+  codeLineNumber: false,
+  imageStyle: 'default'
 };
 
 function nowLabel() {

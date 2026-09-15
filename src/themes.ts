@@ -1,4 +1,4 @@
-﻿import type { ThemeConfig, ThemeId } from './types';
+import type { ThemeConfig, ThemeId } from './types';
 
 const baseArticle =
   'box-sizing:border-box;max-width:677px;margin:0 auto;padding:0 4px;color:#1f2937;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;';
@@ -41,6 +41,10 @@ export const themes: ThemeConfig[] = [
     scene: '大多数公众号文章',
     accent: '#16a34a',
     background: '#f6fbf8',
+    defaultHeadingStyle: 'underline',
+    defaultListStyle: 'dot',
+    defaultTableStyle: 'basic',
+    defaultImageStyle: 'rounded',
     styles: {
       blockquote: `${baseText}padding:12px 16px;border-left:4px solid var(--accent);background:#f0fdf4;color:#365943;`,
       code: `padding:2px 6px;border-radius:var(--radius);background:#ecfdf5;color:var(--accent);${baseCode}`,
@@ -56,6 +60,10 @@ export const themes: ThemeConfig[] = [
     scene: '技术教程、代码文章、工具说明',
     accent: '#2563eb',
     background: '#f8fafc',
+    defaultHeadingStyle: 'minimal',
+    defaultListStyle: 'dash',
+    defaultTableStyle: 'minimal',
+    defaultImageStyle: 'shadow',
     styles: {
       article: `${baseArticle}color:#0f172a;`,
       h1: 'margin:28px 0 20px;font-size:25px;line-height:1.32;font-weight:var(--heading-weight);color:#020617;',
@@ -74,6 +82,10 @@ export const themes: ThemeConfig[] = [
     scene: '观点文、故事文、品牌文章',
     accent: '#d97706',
     background: '#fffaf3',
+    defaultHeadingStyle: 'badge',
+    defaultListStyle: 'number-circle',
+    defaultTableStyle: 'rounded',
+    defaultImageStyle: 'shadow',
     styles: {
       article: `${baseArticle}color:#2f2a24;`,
       h1: 'margin:30px 0 20px;padding:18px;border-radius:var(--radius);background:#fff7ed;border:1px solid var(--accent);font-size:24px;line-height:1.35;font-weight:var(--heading-weight);color:var(--accent);',
@@ -91,6 +103,10 @@ export const themes: ThemeConfig[] = [
     scene: '深度文章、复盘、随笔',
     accent: '#334155',
     background: '#f7f5ef',
+    defaultHeadingStyle: 'centered',
+    defaultListStyle: 'default',
+    defaultTableStyle: 'basic',
+    defaultImageStyle: 'default',
     styles: {
       article: `${baseArticle}color:#292524;`,
       h1: 'margin:30px 0 18px;font-size:25px;line-height:1.36;font-weight:var(--heading-weight);color:#1c1917;',
@@ -109,6 +125,10 @@ export const themes: ThemeConfig[] = [
     scene: '产品说明、方案、教程',
     accent: '#0284c7',
     background: '#f0f9ff',
+    defaultHeadingStyle: 'leftbar',
+    defaultListStyle: 'check',
+    defaultTableStyle: 'striped',
+    defaultImageStyle: 'border',
     styles: {
       article: `${baseArticle}color:#0f172a;`,
       h1: 'margin:28px 0 18px;padding:14px 16px;border:1px solid var(--accent);background:#e0f2fe;font-size:24px;line-height:1.35;font-weight:var(--heading-weight);color:var(--accent);',
@@ -126,6 +146,10 @@ export const themes: ThemeConfig[] = [
     scene: '个人成长、职场故事、生活记录',
     accent: '#dc2626',
     background: '#fff7f3',
+    defaultHeadingStyle: 'leftbar',
+    defaultListStyle: 'dot',
+    defaultTableStyle: 'basic',
+    defaultImageStyle: 'rounded',
     styles: {
       article: `${baseArticle}color:#3f2a24;`,
       h1: 'margin:30px 0 18px;font-size:24px;line-height:1.38;font-weight:var(--heading-weight);color:#3f2a24;',
@@ -143,6 +167,10 @@ export const themes: ThemeConfig[] = [
     scene: '清单文、方法论、知识点总结',
     accent: '#7c3aed',
     background: '#faf7ff',
+    defaultHeadingStyle: 'badge',
+    defaultListStyle: 'number-circle',
+    defaultTableStyle: 'rounded',
+    defaultImageStyle: 'shadow',
     styles: {
       article: `${baseArticle}color:#312e36;`,
       h1: 'margin:30px 0 20px;padding:18px 16px;border-radius:var(--radius);background:var(--accent);font-size:24px;line-height:1.36;font-weight:var(--heading-weight);color:#ffffff;',
@@ -160,6 +188,10 @@ export const themes: ThemeConfig[] = [
     scene: '新闻感、访谈、项目纪实',
     accent: '#1d4ed8',
     background: '#f6f8fb',
+    defaultHeadingStyle: 'centered',
+    defaultListStyle: 'dash',
+    defaultTableStyle: 'striped',
+    defaultImageStyle: 'border',
     styles: {
       article: `${baseArticle}color:#1f2937;`,
       h1: 'margin:30px 0 18px;padding:0 0 14px;border-bottom:3px double var(--accent);font-size:26px;line-height:1.34;font-weight:var(--heading-weight);color:#111827;',
@@ -175,6 +207,10 @@ export const themes: ThemeConfig[] = [
     scene: '书摘、笔记、学习总结',
     accent: '#8a3f16',
     background: '#fbf7ef',
+    defaultHeadingStyle: 'minimal',
+    defaultListStyle: 'default',
+    defaultTableStyle: 'minimal',
+    defaultImageStyle: 'default',
     styles: {
       article: `${baseArticle}color:#3f3328;font-family:"Songti SC","SimSun","PingFang SC",serif;`,
       h1: 'margin:30px 0 18px;font-size:25px;line-height:1.42;font-weight:var(--heading-weight);color:#3f2416;',
@@ -191,6 +227,10 @@ export const themes: ThemeConfig[] = [
     scene: '科普、课程笔记、知识拆解',
     accent: '#0ea5e9',
     background: '#f0f9ff',
+    defaultHeadingStyle: 'boxed',
+    defaultListStyle: 'check',
+    defaultTableStyle: 'striped',
+    defaultImageStyle: 'rounded',
     styles: {
       article: `${baseArticle}color:#0f172a;`,
       h1: 'margin:28px 0 18px;padding:16px;border-radius:var(--radius);background:#e0f2fe;color:#075985;font-size:24px;line-height:1.35;font-weight:var(--heading-weight);',

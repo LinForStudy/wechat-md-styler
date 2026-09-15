@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { copyRichHtml, downloadHtml } from './clipboard';
@@ -18,9 +18,10 @@ const errorMessage = ref('');
 
 const renderedHtml = computed(() => renderMarkdown(markdown.value, settings.value));
 const activeTheme = computed(() => getTheme(settings.value.themeId));
+
 const outputHtml = computed(() => editedHtml.value || renderedHtml.value);
 const previewKey = computed(
-  () => `${settings.value.themeId}-${settings.value.accentColor}-${settings.value.fontSize}-${settings.value.lineHeight}-${settings.value.paragraphGap}`
+  () => `${settings.value.themeId}-${settings.value.accentColor}-${settings.value.fontSize}-${settings.value.lineHeight}-${settings.value.paragraphGap}-${settings.value.highlightStyle}-${settings.value.listStyle}-${settings.value.tableStyle}-${settings.value.imageStyle}-${settings.value.firstLineIndent}-${settings.value.codeLineNumber}`
 );
 
 const stats = computed(() => {
@@ -192,7 +193,7 @@ function formatDraftTime(value: number) {
             ref="preview"
             class="wechat-preview"
             contenteditable="true"
-            :innerHTML="renderedHtml"
+            :innerHTML="outputHtml"
             @input="syncEditedHtml"
             @focus="resetStatus"
           ></article>
@@ -251,6 +252,55 @@ function formatDraftTime(value: number) {
           </div>
 
           <div class="setting-group">
+            <h3>样式增强</h3>
+            <label class="select-row">
+              强调样式
+              <select :value="settings.highlightStyle" @change="store.updateSettings({ highlightStyle: ($event.target as HTMLSelectElement).value as any })">
+                <option value="bold-color">加粗变色</option>
+                <option value="underline">下划线</option>
+                <option value="background">底色高亮</option>
+                <option value="none">仅加粗</option>
+              </select>
+            </label>
+            <label class="select-row">
+              列表样式
+              <select :value="settings.listStyle" @change="store.updateSettings({ listStyle: ($event.target as HTMLSelectElement).value as any })">
+                <option value="default">默认</option>
+                <option value="dot">圆点</option>
+                <option value="dash">短横线</option>
+                <option value="number-circle">圆圈编号</option>
+                <option value="check">勾选</option>
+              </select>
+            </label>
+            <label class="select-row">
+              表格样式
+              <select :value="settings.tableStyle" @change="store.updateSettings({ tableStyle: ($event.target as HTMLSelectElement).value as any })">
+                <option value="basic">基础边框</option>
+                <option value="striped">斑马纹</option>
+                <option value="rounded">圆角无边框</option>
+                <option value="minimal">极简线条</option>
+              </select>
+            </label>
+            <label class="select-row">
+              图片样式
+              <select :value="settings.imageStyle" @change="store.updateSettings({ imageStyle: ($event.target as HTMLSelectElement).value as any })">
+                <option value="default">默认</option>
+                <option value="shadow">阴影</option>
+                <option value="border">边框</option>
+                <option value="rounded">大圆角</option>
+              </select>
+            </label>
+            <label class="toggle-row">
+              <span>首行缩进</span>
+              <input type="checkbox" :checked="settings.firstLineIndent" @change="store.updateSettings({ firstLineIndent: ($event.target as HTMLInputElement).checked })" />
+            </label>
+            <label class="toggle-row">
+              <span>代码行号</span>
+              <input type="checkbox" :checked="settings.codeLineNumber" @change="store.updateSettings({ codeLineNumber: ($event.target as HTMLInputElement).checked })" />
+            </label>
+          </div>
+
+          <div class="setting-group">
             <h3>本地草稿</h3>
             <div v-for="draft in drafts" :key="draft.id" class="draft-item">
               <button class="draft-load" type="button" @click="store.loadDraft(draft.id)">
@@ -259,7 +309,7 @@ function formatDraftTime(value: number) {
               </button>
               <button class="draft-delete" type="button" title="删除草稿" @click="deleteDraft(draft.id, draft.title)">删除</button>
             </div>
-            <p v-if="drafts.length === 0" class="hint">点击“保存草稿”后，最近 10 篇会保存在本机。</p>
+            <p v-if="drafts.length === 0" class="hint">点击"保存草稿"后，最近 10 篇会保存在本机。</p>
           </div>
         </div>
       </aside>
